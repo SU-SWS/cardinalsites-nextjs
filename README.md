@@ -639,13 +639,16 @@ time. After rotating a value:
 GitHub Actions workflows in `.github/workflows/`:
 
 - **`build_lint.yml`** (every push):
-    - **Lint job:** runs `yarn lint` (ESLint + TypeScript type check) in a `node:24` container.
+    - **Lint job:** runs `yarn lint` (ESLint + TypeScript type check) on the Node version in `.nvmrc`.
     - **Build job:** checks out `SU-SWS/ace-stanfordlagunita`, installs Drupal, appends the output of
       `drush stanford-decoupled:connect-next` to `.env.local`, builds the app against it with `BUILD_PAGES=100`, and then
-      runs `yarn validate:html` and `yarn validate:a11y` (Chrome in a Selenium service container). This catches GraphQL
+      runs `yarn validate:html` and `yarn validate:a11y`. This catches GraphQL
       schema drift and markup or accessibility regressions before deploy. Site repos copied from this template replace
       the install with `drush drupal:sync --site=<site>`, which needs the `SSH_KEY` and `KNOWN_HOSTS` repository
-      secrets.
+      secrets. The job runs directly on the `ubuntu-24.04` runner, with no job or service containers: PHP comes from
+      `setup-php`, Drupal is served by the runner's Apache and php-fpm, and the database, Chrome and chromedriver are the
+      ones preinstalled on the image. Composer, the database dump, `node_modules` and Turbopack's compile cache are all
+      cached between runs.
 - **`update-dev-test-branches.yml`** (push to `1.x`): rebases the `dev` and `test` branches onto `1.x` and
   force-pushes them, so those Vercel branch deployments stay current. Both branches must exist.
 - **`secret-scan.yml`** (pull requests, pushes and weekly): runs gitleaks with `.gitleaks.toml`. If it finds a real

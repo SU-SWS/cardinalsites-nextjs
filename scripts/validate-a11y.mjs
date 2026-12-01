@@ -3,7 +3,7 @@
 //
 // Environment:
 //   A11Y_BASE_URL  Where the browser reaches the running Next server. Default http://localhost:3000
-//   SELENIUM_URL   Selenium WebDriver server, ie the selenium/standalone-chrome service. Default http://localhost:4444
+//   SELENIUM_URL   WebDriver server: Selenium (ie selenium/standalone-chrome) or chromedriver. Default http://localhost:4444
 //   A11Y_REPORT    JSON report output path. Default a11y-report.json
 import {writeFileSync} from "node:fs"
 import {Builder} from "selenium-webdriver"
@@ -76,7 +76,7 @@ const retry = async (label, fn, timeout = 90_000) => {
 }
 
 const buildDriver = () => {
-  const options = new chrome.Options().addArguments("--headless=new", "--window-size=1280,1024", "--disable-gpu")
+  const options = new chrome.Options().addArguments("--headless=new", "--window-size=1280,1024", "--disable-gpu", "--no-sandbox")
   return new Builder().forBrowser("chrome").usingServer(SELENIUM_URL).setChromeOptions(options).build()
 }
 

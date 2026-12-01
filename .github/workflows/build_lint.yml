@@ -3,9 +3,14 @@ on: [push]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
 
 # Project settings. To reuse this workflow in another decoupled site, copy it along with `scripts/` and the
 # `validate:html` and `validate:a11y` package.json scripts, then update these values.
+#
+# Everything runs on the runner itself, with no job container or service containers to pull: setup-php for PHP, and
+# the MySQL, Apache, Chrome and chromedriver that come preinstalled on the ubuntu-24.04 image.
 env:
   # Drupal codebase the frontend builds against.
   DRUPAL_REPO: SU-SWS/ace-stanfordlagunita
@@ -24,61 +29,49 @@ env:
   DRUPAL_CI_SQL: 'truncate config_pages__su_site_algolia_id'
   # Drush command that prints the .env lines the frontend needs to connect to Drupal.
   DRUPAL_NEXT_CONNECT: stanford-decoupled:connect-next
+  PHP_VERSION: '8.4'
   # Number of pages `next build` prerenders, and so how many pages the HTML and accessibility checks cover.
   BUILD_PAGES: 100
-  NODE_VERSION: 24
   # Anything else this project's build needs, ie API keys from secrets.
 
 jobs:
   lint:
     name: Lint & TS Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       NEXT_PUBLIC_DRUPAL_BASE_URL: http://localhost
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
       # Restore and save are separate steps so the install is cached even when lint fails.
       - name: Restore node_modules
         id: modules-cache
         uses: actions/cache/restore@v6
         with:
           path: node_modules
-          key: lint-modules-${{ env.NODE_VERSION }}-${{ hashFiles('yarn.lock') }}
+          key: modules-${{ hashFiles('.nvmrc') }}-${{ hashFiles('yarn.lock') }}
       - name: Install
         run: |
-          yarn
+          yarn install --immutable
           yarn next telemetry disable
       - name: Save node_modules
         if: steps.modules-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: node_modules
-          key: lint-modules-${{ env.NODE_VERSION }}-${{ hashFiles('yarn.lock') }}
+          key: modules-${{ hashFiles('.nvmrc') }}-${{ hashFiles('yarn.lock') }}
       - name: Lint
         run: yarn lint
+
   build:
     name: Build
-    runs-on: ubuntu-latest
-    container:
-      image: pookmish/drupal8ci:php8.4
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: drupal
-          MYSQL_USER: drupal
-          MYSQL_PASSWORD: drupal
-          MYSQL_ROOT_PASSWORD: drupal
-        ports:
-          - 33306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-      chrome:
-        image: selenium/standalone-chrome:130.0
-        options: --shm-size=2g
+    runs-on: ubuntu-24.04
     steps:
+      # Start the preinstalled MySQL now; it finishes starting while the code is checked out and installed.
+      - name: Start MySQL
+        run: sudo systemctl start mysql.service
       - name: Install SSH key
         if: env.DRUPAL_DB_SOURCE == 'sync'
         uses: shimataro/ssh-key-action@v2
@@ -106,6 +99,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: frontend
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: bz2, calendar, gd, imagick, intl, mysqli, pdo_mysql, zip
+          coverage: none
+          ini-values: memory_limit=-1, max_execution_time=300
+          tools: composer:v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
       # Every cache below is restored and saved in separate steps, so a failing HTML or accessibility check later in the
       # job doesn't stop them from being saved.
       - name: Restore Composer Cache
@@ -117,10 +120,56 @@ jobs:
             docroot/core
             docroot/libraries
             docroot/modules/contrib
-          key: composer-${{ hashFiles('drush/drush.yml') }}-${{ hashFiles('composer.json') }}-${{ hashFiles('composer.lock') }}
+          key: composer-${{ env.PHP_VERSION }}-${{ hashFiles('composer.json') }}-${{ hashFiles('composer.lock') }}
           restore-keys: |
-            composer-${{ hashFiles('drush/drush.yml') }}-${{ hashFiles('composer.json') }}-
-            composer-${{ hashFiles('drush/drush.yml') }}-
+            composer-${{ env.PHP_VERSION }}-${{ hashFiles('composer.json') }}-
+            composer-${{ env.PHP_VERSION }}-
+      - name: Composer Install
+        run: |
+          # The sites' image toolkit.
+          if ! command -v convert > /dev/null; then
+            sudo apt-get install -y -q --no-install-recommends imagemagick \
+              || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends imagemagick; }
+          fi
+          composer install -n
+          # Drush commands below run "drush" by name.
+          echo "$GITHUB_WORKSPACE/vendor/bin" >> "$GITHUB_PATH"
+      - name: Save Composer Cache
+        if: steps.composer-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            vendor
+            docroot/core
+            docroot/libraries
+            docroot/modules/contrib
+          key: composer-${{ env.PHP_VERSION }}-${{ hashFiles('composer.json') }}-${{ hashFiles('composer.lock') }}
+      # Serve docroot on port 80 with Apache and php-fpm, like production, so docroot/.htaccess applies. Apache and
+      # php-fpm run as the job's user, who owns the files.
+      - name: Start Web Server
+        run: |
+          mkdir -p artifacts
+          printf '%s\n' '[global]' 'error_log = artifacts/php-fpm.log' '[www]' 'listen = 127.0.0.1:9000' \
+            'pm = static' 'pm.max_children = 8' 'clear_env = no' 'catch_workers_output = yes' > artifacts/php-fpm.conf
+          php-fpm -p "$PWD" -y artifacts/php-fpm.conf
+          sudo tee /etc/apache2/sites-available/000-default.conf > /dev/null <<APACHE
+          ServerName localhost
+          <VirtualHost *:80>
+            DocumentRoot $PWD/docroot
+            <Directory $PWD/docroot>
+              AllowOverride All
+              Require all granted
+            </Directory>
+            <FilesMatch "\.php$">
+              SetHandler "proxy:fcgi://127.0.0.1:9000"
+            </FilesMatch>
+            ErrorLog $PWD/artifacts/apache-error.log
+            CustomLog $PWD/artifacts/apache-access.log combined
+          </VirtualHost>
+          APACHE
+          printf 'export %s\n' "APACHE_RUN_USER=$(id -un)" "APACHE_RUN_GROUP=$(id -gn)" | sudo tee -a /etc/apache2/envvars > /dev/null
+          sudo a2enmod -q rewrite proxy_fcgi headers expires
+          sudo apache2ctl restart
       - name: Database Cache Key
         id: db-key
         env:
@@ -135,50 +184,38 @@ jobs:
         with:
           path: db/${{ env.DRUPAL_SITE }}.sql.gz
           key: ${{ steps.db-key.outputs.key }}
-      # In CI every site in docroot/sites shares the one `drupal` database, so `--uri` only picks the site's settings and
-      # config directory.
+      # The CI settings connect to the host "mysql" as drupal/drupal. Every site in docroot/sites shares the one `drupal`
+      # database, so `--uri` only picks the site's settings and config directory.
       - name: Set Up Drupal
         run: |
-          DB_DUMP=$GITHUB_WORKSPACE/db/$DRUPAL_SITE.sql &&
-          git config --system --add safe.directory '*' &&
-          printf '[client]\nskip-ssl-verify-server-cert\n' > /etc/mysql/conf.d/ci.cnf &&
-          mysql -h mysql -P 3306 -u root -pdrupal -e 'SET GLOBAL max_allowed_packet=67108864;' &&
-          rm -rf /var/www/html &&
-          ln -snf $GITHUB_WORKSPACE /var/www/html &&
-          mkdir -p docroot/sites/default/files &&
-          chmod -R 777 docroot/sites/default/files/ &&
+          DB_DUMP=$GITHUB_WORKSPACE/db/$DRUPAL_SITE.sql
+          echo '127.0.0.1 mysql' | sudo tee -a /etc/hosts > /dev/null
+          mysql -h 127.0.0.1 -u root -proot -e "
+            CREATE DATABASE IF NOT EXISTS drupal;
+            CREATE USER IF NOT EXISTS 'drupal'@'%' IDENTIFIED BY 'drupal';
+            GRANT ALL ON drupal.* TO 'drupal'@'%';
+            SET GLOBAL max_allowed_packet=67108864;"
+          mkdir -p docroot/sites/default/files
           if [ "$DRUPAL_SITE" != "default" ]; then
-            rm -rf docroot/sites/$DRUPAL_SITE/files &&
-            ln -sL ../default/files/ docroot/sites/$DRUPAL_SITE/files
-          fi &&
-          apachectl stop && apachectl start &&
-          composer install -n &&
+            rm -rf docroot/sites/$DRUPAL_SITE/files
+            ln -s ../default/files docroot/sites/$DRUPAL_SITE/files
+          fi
           if [ -f $DB_DUMP.gz ]; then
-            drush --uri=$DRUPAL_SITE sql:drop -y &&
-            gunzip -c $DB_DUMP.gz | drush --uri=$DRUPAL_SITE sql:cli &&
+            gunzip -c $DB_DUMP.gz | drush --uri=$DRUPAL_SITE sql:cli
             # The Drupal code may have changed since the dump was made.
             drush --uri=$DRUPAL_SITE deploy -y
           else
-            drush drupal:$DRUPAL_DB_SOURCE --site=$DRUPAL_SITE -n &&
-            mkdir -p db &&
-            drush --uri=$DRUPAL_SITE sql:dump --gzip --result-file=$DB_DUMP &&
+            # -v streams each drush command's output, so a failing `drush deploy` shows its real error.
+            drush drupal:$DRUPAL_DB_SOURCE --site=$DRUPAL_SITE -n -v
+            mkdir -p db
+            drush --uri=$DRUPAL_SITE sql:dump --gzip --result-file=$DB_DUMP
             ls -lh $DB_DUMP.gz
-          fi &&
+          fi
           if [ -n "$DRUPAL_CI_SQL" ]; then
             drush --uri=$DRUPAL_SITE sqlq "$DRUPAL_CI_SQL"
-          fi &&
+          fi
           # Warm Drupal's caches before the frontend build's first GraphQL requests.
-          curl --silent --output /dev/null http://localhost
-      - name: Save Composer Cache
-        if: steps.composer-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            vendor
-            docroot/core
-            docroot/libraries
-            docroot/modules/contrib
-          key: composer-${{ hashFiles('drush/drush.yml') }}-${{ hashFiles('composer.json') }}-${{ hashFiles('composer.lock') }}
+          curl --silent --show-error --fail --output /dev/null http://localhost
       - name: Save Database Cache
         if: steps.db-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -190,7 +227,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: frontend/node_modules
-          key: build-modules-${{ hashFiles('frontend/yarn.lock') }}
+          key: build-modules-${{ hashFiles('frontend/.nvmrc') }}-${{ hashFiles('frontend/yarn.lock') }}
       # Turbopack's compile cache. Only this part of `.next/cache` is kept: the fetch cache would serve old GraphQL
       # responses and hide problems with the current Drupal data.
       - name: Restore Turbopack Cache
@@ -204,48 +241,46 @@ jobs:
       - name: Build Frontend
         id: build
         run: |
-          cd $GITHUB_WORKSPACE/frontend &&
-          cp .env.example .env.local &&
-          sed -i -r "s|NEXT_PUBLIC_DRUPAL_BASE_URL.*|NEXT_PUBLIC_DRUPAL_BASE_URL=http://localhost|g" .env.local &&
-          cd $GITHUB_WORKSPACE &&
-          drush $DRUPAL_NEXT_CONNECT >> $GITHUB_WORKSPACE/frontend/.env.local &&
-          cd $GITHUB_WORKSPACE/frontend &&
-          yarn &&
+          cp frontend/.env.example frontend/.env.local
+          sed -i -r "s|^#?NEXT_PUBLIC_DRUPAL_BASE_URL.*|NEXT_PUBLIC_DRUPAL_BASE_URL=http://localhost|g" frontend/.env.local
+          # In case .env.example doesn't end in a newline.
+          echo >> frontend/.env.local
+          drush $DRUPAL_NEXT_CONNECT >> frontend/.env.local
+          cd frontend
+          yarn install --immutable
+          yarn next telemetry disable
           yarn build
       - name: Save node_modules
         if: steps.modules-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
         uses: actions/cache/save@v6
         with:
           path: frontend/node_modules
-          key: build-modules-${{ hashFiles('frontend/yarn.lock') }}
+          key: build-modules-${{ hashFiles('frontend/.nvmrc') }}-${{ hashFiles('frontend/yarn.lock') }}
       - name: Save Turbopack Cache
         if: steps.build.outcome == 'success'
         uses: actions/cache/save@v6
         with:
           path: frontend/.next/cache/turbopack
           key: turbopack-${{ hashFiles('frontend/yarn.lock') }}-${{ github.sha }}
-      # html-validate needs a newer node than the drupal8ci image ships.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
       - name: Validate HTML
-        run: |
-          cd $GITHUB_WORKSPACE/frontend &&
-          yarn validate:html
-      # Chrome runs in the selenium service container, so it reaches the Next server by this container's IP rather than
-      # localhost. Next has to listen on all interfaces for that to work.
+        working-directory: frontend
+        run: yarn validate:html
+      # The runner's preinstalled Chrome, driven by its chromedriver on the port a Selenium server would use.
       - name: Accessibility
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: frontend
         run: |
-          cd $GITHUB_WORKSPACE/frontend &&
-          (yarn start -H 0.0.0.0 -p 3000 > next-start.log 2>&1 &) &&
-          A11Y_BASE_URL=http://$(hostname -i | awk '{print $1}'):3000 SELENIUM_URL=http://chrome:4444 yarn validate:a11y
-      - name: Upload Accessibility Report
+          "$CHROMEWEBDRIVER/chromedriver" --port=4444 > chromedriver.log 2>&1 &
+          yarn start -p 3000 > next-start.log 2>&1 &
+          A11Y_BASE_URL=http://localhost:3000 SELENIUM_URL=http://localhost:4444 yarn validate:a11y
+      - name: Upload Logs & Accessibility Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: a11y-report
           path: |
             frontend/a11y-report.json
             frontend/next-start.log
+            frontend/chromedriver.log
+            artifacts/*.log
           if-no-files-found: ignore
