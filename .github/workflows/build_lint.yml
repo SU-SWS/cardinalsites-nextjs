@@ -126,6 +126,11 @@ jobs:
             composer-${{ env.PHP_VERSION }}-
       - name: Composer Install
         run: |
+          # The sites' image toolkit.
+          if ! command -v convert > /dev/null; then
+            sudo apt-get install -y -q --no-install-recommends imagemagick \
+              || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends imagemagick; }
+          fi
           composer install -n
           # Drush commands below run "drush" by name.
           echo "$GITHUB_WORKSPACE/vendor/bin" >> "$GITHUB_PATH"
@@ -200,7 +205,8 @@ jobs:
             # The Drupal code may have changed since the dump was made.
             drush --uri=$DRUPAL_SITE deploy -y
           else
-            drush drupal:$DRUPAL_DB_SOURCE --site=$DRUPAL_SITE -n
+            # -v streams each drush command's output, so a failing `drush deploy` shows its real error.
+            drush drupal:$DRUPAL_DB_SOURCE --site=$DRUPAL_SITE -n -v
             mkdir -p db
             drush --uri=$DRUPAL_SITE sql:dump --gzip --result-file=$DB_DUMP
             ls -lh $DB_DUMP.gz
