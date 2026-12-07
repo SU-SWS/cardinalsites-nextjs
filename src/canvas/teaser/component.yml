@@ -1,0 +1,46 @@
+name: Teaser
+machineName: teaser
+status: true
+props:
+  properties:
+    heading:
+      title: Heading
+      type: string
+    headingBehavior:
+      title: Heading display
+      type: string
+      examples:
+        - show
+      enum:
+        - show
+        - hide
+        - remove
+      meta:enum:
+        show: Display
+        hide: Visually hidden
+        remove: Remove
+    description:
+      title: Description
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+    items:
+      title: Content
+      type: array
+      items:
+        type: object
+        $ref: json-schema-definitions://canvas.module/content-entity-reference
+    link:
+      title: Link
+      type: string
+      format: uri-reference
+    linkText:
+      title: Link text
+      type: string
+      examples:
+        - View more
+slots: {}
+dataDependencies:
+  entityFields:
+    items:
+      - ℹ︎␜entity:node:stanford_course|stanford_event|stanford_event_series|stanford_media|stanford_news|stanford_opportunity|stanford_page|stanford_person|stanford_policy|stanford_publication␝title␞␟value

@@ -1,0 +1,16 @@
+{
+  "mocks": [
+    {
+      "name": "Banner with text",
+      "props": {
+        "superHeader": "Welcome",
+        "heading": "Banner heading",
+        "headingLevel": "h2",
+        "body": "<p>Introduce the page.</p>",
+        "link": "https://www.stanford.edu",
+        "linkText": "Get started",
+        "overlayPosition": "left"
+      }
+    }
+  ]
+}

@@ -32,7 +32,7 @@ import {
   AllRedirectsQuery,
   AllRedirectsDocument,
 } from "@lib/gql/__generated__/graphql"
-import {describeError, graphqlClient} from "@lib/gql/gql-client"
+import {describeError, GraphqlError, graphqlClient} from "@lib/gql/gql-client"
 import {FilterGroup} from "@components/views/filtered-list-view/filtered-list-view.client"
 import {FilterVocabs} from "@lib/gql/filter-vocabs"
 import {cacheLife, cacheTag} from "next/cache"
@@ -53,6 +53,10 @@ export const cacheFailure = (context: string, error: unknown) => {
 type RouteResult<T extends NodeUnion> = {
   entity?: T
   redirect?: {url: RouteRedirect["url"]; permanent: boolean}
+  /**
+   * Drupal routed the path, but not to a node GraphQL can return, such as a Drupal Canvas page.
+   */
+  nonNodeRoute?: boolean
 }
 
 /**
@@ -116,10 +120,18 @@ const requestEntityFromPath = async <T extends NodeUnion>(
   teaser?: boolean
 ): Promise<RouteResult<T>> => {
   // Errors are left to the caller: only a cached caller can shorten the cache lifetime.
-  const query = await graphqlClient(undefined, previewMode).request<RouteQuery>(RouteDocument, {
-    path,
-    teaser: !!teaser,
-  })
+  let query: RouteQuery
+  try {
+    query = await graphqlClient(undefined, previewMode).request<RouteQuery>(RouteDocument, {
+      path,
+      teaser: !!teaser,
+    })
+  } catch (e) {
+    // Drupal routed the path to an entity type the GraphQL schema doesn't expose, such as a Drupal
+    // Canvas page. That's an answer, not a failure.
+    if (isUnexposedRouteEntity(e)) return {nonNodeRoute: true}
+    throw e
+  }
 
   if (query.route?.__typename === "RouteRedirect")
     return {redirect: {url: query.route.url, permanent: query.route.status === 301}}
@@ -128,8 +140,19 @@ const requestEntityFromPath = async <T extends NodeUnion>(
   const entity: T | undefined =
     query.route?.__typename === "RouteInternal" && query.route.entity ? (query.route.entity as T) : undefined
 
+  if (!entity && query.route?.__typename === "RouteInternal") return {nonNodeRoute: true}
   return {entity}
 }
+
+/**
+ * Whether a route lookup failed only because its entity isn't in the GraphQL schema.
+ *
+ * GraphQL Compose answers "Entity type cannot be loaded by route." at `route.entity` for those.
+ */
+const isUnexposedRouteEntity = (error: unknown): boolean =>
+  error instanceof GraphqlError &&
+  error.errors.length > 0 &&
+  error.errors.every(e => e.path?.[0] === "route" && e.path?.[1] === "entity")
 
 /**
  * Fetch every Drupal config-page bundle in a single request.

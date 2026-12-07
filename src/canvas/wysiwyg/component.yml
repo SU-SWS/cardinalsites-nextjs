@@ -1,0 +1,13 @@
+name: WYSIWYG
+machineName: wysiwyg
+status: true
+props:
+  properties:
+    body:
+      title: Body
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+      examples:
+        - <p>Enter some text...</p>
+slots: {}

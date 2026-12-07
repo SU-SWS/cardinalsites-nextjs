@@ -1,6 +1,8 @@
 import {NextRequest, NextResponse} from "next/server"
 import {verifyJWT, getJWTCookieName} from "./src/lib/auth/jwt-auth"
 import {secretsMatch} from "./src/lib/utils/security"
+import {applyCanvasHeaders} from "@drupal-canvas/headless-next/middleware"
+import {DRAFT_DATA_COOKIE_NAME} from "@drupal-canvas/headless"
 
 // Draft content must never be indexed or held in a shared cache, and the preview url carries the
 // shared secret in its query string, so keep that url out of any outbound Referer header.
@@ -13,6 +15,9 @@ const PREVIEW_HEADERS: Record<string, string> = {
 export const proxy = async (request: NextRequest) => {
   const pathname = request.nextUrl.pathname
 
+  // Drupal Canvas routes: limit framing to the Drupal editor and pass the request url to the SDK.
+  if (isCanvasPath(pathname)) return applyCanvasHeaders(request, NextResponse.next())
+
   if (pathname.startsWith("/preview")) return handlePreview(request)
 
   // Check for cache-clear specific route
@@ -24,6 +29,16 @@ export const proxy = async (request: NextRequest) => {
       headers: {"WWW-Authenticate": "Basic"},
     })
   }
+
+  // Inside the Canvas editor frame, render drafts through the Canvas preview route. The address stays
+  // the same, and published pages keep rendering statically through the catch-all for everyone else.
+  if (isCanvasDraftPage(request)) {
+    const destination = new URL(`/canvas-preview${pathname}${request.nextUrl.search}`, request.url)
+    return applyCanvasHeaders(request, NextResponse.rewrite(destination))
+  }
+
+  // Canvas draft requests for any other path pass through untouched.
+  if (!isAuthenticatedPath(pathname)) return NextResponse.next()
 
   const loginUrl = new URL("/api/auth/login", request.url)
   loginUrl.searchParams.set("destination", pathname)
@@ -113,6 +128,26 @@ const isSafePreviewSlug = (slug: string | null): slug is string => {
   )
 }
 
+// Keep in sync with the Canvas entries in `config.matcher`.
+const CANVAS_PATHS = ["/api/canvas/", "/api/draft", "/api/disable-draft"]
+
+const isCanvasPath = (pathname: string) => CANVAS_PATHS.some(prefix => pathname.startsWith(prefix))
+
+// Paths behind the JWT login. Keep in sync with `config.matcher`.
+const isAuthenticatedPath = (pathname: string) =>
+  pathname === "/user" || pathname === "/internal" || pathname.startsWith("/internal/")
+
+/**
+ * A page request carrying a Canvas draft session.
+ *
+ * The session cookie is partitioned to the Canvas editor's site, so in practice this is the editor's
+ * preview frame. Authenticated paths keep their login check.
+ */
+const isCanvasDraftPage = (request: NextRequest) =>
+  request.cookies.has(DRAFT_DATA_COOKIE_NAME) &&
+  !request.nextUrl.pathname.startsWith("/canvas-preview") &&
+  !isAuthenticatedPath(request.nextUrl.pathname)
+
 const isAuthenticated = async (req: NextRequest) => {
   const authHeader = req.headers.get("authorization") || req.headers.get("Authorization")
 
@@ -154,6 +189,15 @@ export const config = {
   matcher: [
     "/preview/:path*",
     "/system/:path*",
+    // Drupal Canvas headless preview. @see isCanvasPath()
+    "/api/canvas/:path*",
+    "/api/draft/:path*",
+    "/api/disable-draft",
+    // Pages requested with a Canvas draft session (DRAFT_DATA_COOKIE_NAME). @see isCanvasDraftPage()
+    {
+      source: "/((?!api/|_next/|canvas-preview|files/|favicon\\.ico).*)",
+      has: [{type: "cookie", key: "canvas_headless_draft_data"}],
+    },
     // Comment or remove these if the site does not have authentication.
     "/internal/:path*",
     "/user",

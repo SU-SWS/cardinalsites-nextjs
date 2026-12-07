@@ -1,0 +1,16 @@
+{
+  "mocks": [
+    {
+      "name": "Card with button",
+      "props": {
+        "superHeader": "Featured",
+        "heading": "Card heading",
+        "headingLevel": "h2",
+        "body": "<p>Short description of the card.</p>",
+        "link": "https://www.stanford.edu",
+        "linkText": "Learn more",
+        "linkStyle": "button"
+      }
+    }
+  ]
+}
