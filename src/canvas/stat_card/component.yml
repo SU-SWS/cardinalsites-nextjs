@@ -1,0 +1,106 @@
+name: Stat Card
+machineName: stat_card
+status: true
+required:
+  - stat
+props:
+  properties:
+    stat:
+      title: Statistic
+      description: Starts with a number, or a dollar sign and a number, to count up. For example 95%, $4.2M.
+      type: string
+      examples:
+        - 95%
+    superHeader:
+      title: Super header
+      type: string
+    heading:
+      title: Heading
+      type: string
+      examples:
+        - of students
+    headingLevel:
+      title: Heading level
+      type: string
+      examples:
+        - h2
+      enum:
+        - h2
+        - h3
+        - h4
+        - div
+      meta:enum:
+        h2: Heading 2
+        h3: Heading 3
+        h4: Heading 4
+        div: Not a heading
+    hideHeading:
+      title: Hide heading visually
+      description: Keep the heading for screen readers only.
+      type: boolean
+      examples:
+        - false
+    body:
+      title: Body
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+    image:
+      title: Image
+      type: object
+      $ref: json-schema-definitions://canvas.module/image
+    link:
+      title: Link
+      type: string
+      format: uri-reference
+    linkText:
+      title: Link text
+      type: string
+      examples:
+        - Learn more
+    linkStyle:
+      title: Link style
+      type: string
+      examples:
+        - link
+      enum:
+        - link
+        - button
+      meta:enum:
+        link: Link
+        button: Button
+    backgroundColor:
+      title: Background color
+      type: string
+      examples:
+        - white
+      enum:
+        - white
+        - fog-light
+        - black
+        - cool-grey
+        - stone-dark
+        - cardinal-red
+        - plum
+        - lagunita
+        - palo-alto
+        - poppy
+        - spirited
+      meta:enum:
+        white: White
+        fog-light: Fog light
+        black: Black
+        cool-grey: Cool grey
+        stone-dark: Stone dark
+        cardinal-red: Cardinal red
+        plum: Plum
+        lagunita: Lagunita
+        palo-alto: Palo Alto
+        poppy: Poppy
+        spirited: Spirited
+    centered:
+      title: Center text
+      type: boolean
+      examples:
+        - false
+slots: {}

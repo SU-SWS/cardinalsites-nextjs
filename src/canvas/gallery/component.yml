@@ -1,0 +1,29 @@
+name: Gallery
+machineName: gallery
+status: true
+props:
+  properties:
+    heading:
+      title: Heading
+      type: string
+    description:
+      title: Description
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+    images:
+      title: Images
+      type: array
+      items:
+        type: object
+        $ref: json-schema-definitions://canvas.module/image
+    link:
+      title: Link
+      type: string
+      format: uri-reference
+    linkText:
+      title: Link text
+      type: string
+      examples:
+        - View more
+slots: {}

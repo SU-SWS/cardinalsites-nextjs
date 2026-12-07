@@ -46,3 +46,6 @@ next-env.d.ts
 
 # accessibility report
 a11y-report.json
+
+# Drupal Canvas build artifacts
+/.canvas/

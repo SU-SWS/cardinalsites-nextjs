@@ -1,0 +1,8 @@
+{
+  "mocks": [
+    {
+      "name": "Heading and description",
+      "props": {"heading": "Gallery", "description": "<p>Images picked by the editor.</p>", "images": []}
+    }
+  ]
+}

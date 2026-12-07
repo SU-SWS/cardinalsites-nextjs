@@ -1,0 +1,8 @@
+{
+  "mocks": [
+    {
+      "name": "Caption with link",
+      "props": {"caption": "<p>A caption for the media.</p>", "link": "https://www.stanford.edu", "linkText": "Source"}
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "mocks": [
+    {
+      "name": "Formatted text",
+      "props": {
+        "body": "<h2>A heading</h2><p>This is <strong>bold</strong> and <em>italic</em> text with a <a href=\"https://www.stanford.edu\">link</a>.</p><ul><li>One</li><li>Two</li></ul>"
+      }
+    }
+  ]
+}
