@@ -1,6 +1,7 @@
 import type {NextConfig} from "next"
 import {INFINITE_CACHE} from "next/dist/lib/constants"
 import {vaultEnvVars} from "./vault-envars"
+import {withCanvas} from "@drupal-canvas/headless-next/config"
 
 const drupalUrl = new URL(process.env.NEXT_PUBLIC_DRUPAL_BASE_URL as string)
 
@@ -16,7 +17,8 @@ const FILE_PATH_DIRECTORY = `(?!(?:\\.|%2e){1,2}/)${FILE_PATH_SEGMENT}/`
 // Any depth of directories, then a file name ending in one of the document extensions.
 const DOCUMENT_FILE_PATH = `(?:${FILE_PATH_DIRECTORY})*${FILE_PATH_SEGMENT}\\.(?:${DOCUMENT_EXTENSIONS.join("|")})`
 
-module.exports = async (_phase: string) => {
+// withCanvas() generates the Drupal Canvas component manifest from src/canvas. @see canvas.config.json
+module.exports = withCanvas(async (_phase: string) => {
   const nextConfig: NextConfig = {
     env: {...(await vaultEnvVars())},
     cacheComponents: true,
@@ -117,4 +119,4 @@ module.exports = async (_phase: string) => {
     },
   }
   return nextConfig
-}
+})

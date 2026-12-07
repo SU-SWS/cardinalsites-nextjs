@@ -1,0 +1,13 @@
+{
+  "mocks": [
+    {
+      "name": "Heading and description",
+      "props": {
+        "heading": "Related content",
+        "headingBehavior": "show",
+        "description": "<p>Content picked by the editor.</p>",
+        "items": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "componentDir": "src/canvas",
+  "aliasBaseDir": ".",
+  "globalCssPath": "src/styles/index.css",
+  "sync": {
+    "pages": false,
+    "contentTemplates": false,
+    "pageTemplates": false
+  }
+}

@@ -65,7 +65,13 @@ const EntityParagraph = async ({paragraph, ...props}: Props) => {
   )
 }
 
-const EntityTeaser = async ({entityPath, headingLevel = "h2"}: {entityPath: string; headingLevel?: "h2" | "h3"}) => {
+export const EntityTeaser = async ({
+  entityPath,
+  headingLevel = "h2",
+}: {
+  entityPath: string
+  headingLevel?: "h2" | "h3"
+}) => {
   "use cache: remote"
 
   cacheTag(`paths:${entityPath}`)

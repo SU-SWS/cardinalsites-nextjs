@@ -1,0 +1,15 @@
+{
+  "mocks": [
+    {
+      "name": "Stat",
+      "props": {
+        "stat": "95%",
+        "heading": "of students",
+        "headingLevel": "h2",
+        "body": "<p>Find a place to belong.</p>",
+        "backgroundColor": "cardinal-red",
+        "centered": true
+      }
+    }
+  ]
+}
