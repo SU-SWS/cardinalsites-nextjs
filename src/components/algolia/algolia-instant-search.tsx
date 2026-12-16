@@ -1,8 +1,14 @@
 "use client"
 
 import {liteClient} from "algoliasearch/lite"
-import {history} from "instantsearch.js/es/lib/routers"
-import {InstantSearch, useInfiniteHits, useInstantSearch, useSearchBox} from "react-instantsearch"
+import {
+  historyRouter,
+  InstantSearch,
+  UiState,
+  useInfiniteHits,
+  useInstantSearch,
+  useSearchBox,
+} from "react-instantsearch"
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react"
 import Button from "@components/elements/button"
 import DefaultHit, {DefaultAlgoliaHit} from "@components/algolia/hits/default"
@@ -37,13 +43,12 @@ const Search = ({appId, searchIndex, searchApiKey}: Props) => {
   const searchClient = useMemo(() => liteClient(appId, searchApiKey), [appId, searchApiKey])
 
   return (
-    <InstantSearch
+    <InstantSearch<UiState, RouteState>
       indexName={searchIndex}
       searchClient={searchClient}
-      future={{preserveSharedStateOnUnmount: true}}
       insights={true}
       routing={{
-        router: history<RouteState>({cleanUrlOnDispose: false}),
+        router: historyRouter<RouteState>({cleanUrlOnDispose: false}),
         stateMapping: {
           stateToRoute(uiState): RouteState {
             const query = uiState[searchIndex]?.query
