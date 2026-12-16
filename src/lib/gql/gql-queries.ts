@@ -289,6 +289,31 @@ export const getAllNodes = async () => {
   return nodes
 }
 
+/**
+ * Whether the node's page redirects to an external url instead of rendering, ie an event or news item from another
+ * source, or a publication that links to its citation. Matches the redirects in the node page displays.
+ */
+export const isExternalRedirect = (node: NodeUnion): boolean => {
+  switch (node.__typename) {
+    case "NodeStanfordCourse":
+      return !!node.suCourseLink?.url
+    case "NodeStanfordEvent":
+      return !!node.suEventSource?.url
+    case "NodeStanfordMedia":
+      return !!node.suMediaSource?.url
+    case "NodeStanfordNews":
+      return !!node.suNewsSource?.url
+    case "NodeStanfordPerson":
+      return !!node.suPersonSource?.url
+    case "NodeStanfordPublication": {
+      const citation = node.suPublicationCitation
+      return !!citation && "suUrl" in citation && !!citation.suUrl?.url
+    }
+    default:
+      return false
+  }
+}
+
 export const getAllRedirectPaths = async () => {
   "use cache: remote"
 

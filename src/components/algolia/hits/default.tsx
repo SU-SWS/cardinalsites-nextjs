@@ -1,7 +1,7 @@
 import {H2} from "@components/elements/headers"
 import Link from "@components/elements/link"
 import Image from "next/image"
-import {Hit as HitType} from "instantsearch.js"
+import type {Hit as HitType} from "react-instantsearch"
 
 export type DefaultAlgoliaHit = {
   url: string
