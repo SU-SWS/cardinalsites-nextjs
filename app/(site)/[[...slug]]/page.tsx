@@ -1,6 +1,6 @@
 import NodePage, {NodePageSkeleton} from "@components/nodes/pages/node-page"
 import {NodeUnion} from "@lib/gql/__generated__/graphql"
-import {getAllNodes, getEntityFromPath, getHomePagePath} from "@lib/gql/gql-queries"
+import {getAllNodes, getEntityFromPath, getHomePagePath, isExternalRedirect} from "@lib/gql/gql-queries"
 import {notFound, permanentRedirect, redirect} from "next/navigation"
 import {getPathFromContext} from "@lib/utils/utils"
 import type {Slug, PageProps} from "@lib/@types/types"
@@ -67,11 +67,20 @@ export const generateStaticParams = async (): Promise<Array<Slug>> => {
   const pagesToBuild = parseInt(process.env.BUILD_PAGES || "0")
   if (pagesToBuild === 0) return [{slug: ["home"]}]
 
-  const paths = (await getAllNodes())
-    .map(node => node.path)
-    .filter(path => !path?.startsWith("/internal")) as Array<string>
+  // Only nodes that render a page: an external redirect would just prerender a redirect.
+  const nodes = (await getAllNodes()).filter(
+    node => !!node.path && !node.path.startsWith("/internal") && !isExternalRedirect(node)
+  )
 
-  const nodePaths = paths.map(path => ({slug: path.split("/").filter(part => !!part)}))
+  // Take the nodes of each content type in turn, so a partial build (and the HTML and accessibility checks in CI,
+  // which cover the prerendered pages) includes every content type instead of only the first ones queried.
+  const byType = Map.groupBy(nodes, node => node.__typename)
+  const interleaved: NodeUnion[] = []
+  for (let i = 0; interleaved.length < nodes.length; i++) {
+    byType.forEach(typeNodes => typeNodes[i] && interleaved.push(typeNodes[i]))
+  }
+
+  const nodePaths = interleaved.map(node => ({slug: (node.path as string).split("/").filter(part => !!part)}))
   nodePaths.push({slug: ["home"]})
   return pagesToBuild < 0 ? nodePaths : nodePaths.slice(0, pagesToBuild)
 }

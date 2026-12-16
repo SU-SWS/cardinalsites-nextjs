@@ -1615,8 +1615,6 @@ export type NodeStanfordOpportunity = EdgeNode & MetaTagInterface & NodeInterfac
   id: Scalars['ID']['output'];
   /** Language */
   langcode: Language;
-  /** Layout */
-  layoutBuilderLayout?: Maybe<Array<UnsupportedType>>;
   /** The computed meta tags for the entity. */
   metatag: Array<MetaTagUnion>;
   /** URL alias */
@@ -5436,25 +5434,31 @@ export type NodeQuery = { __typename?: 'Query', node?:
        | null }
    | null };
 
-type AllNodeInterface_NodeStanfordCourse_Fragment = { __typename?: 'NodeStanfordCourse', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordCourse_Fragment = { __typename: 'NodeStanfordCourse', uuid: string, path: string, suCourseLink: { __typename?: 'Link', url: string }, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordEvent_Fragment = { __typename?: 'NodeStanfordEvent', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordEvent_Fragment = { __typename: 'NodeStanfordEvent', uuid: string, path: string, suEventSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordEventSeries_Fragment = { __typename?: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordEventSeries_Fragment = { __typename: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordMedia_Fragment = { __typename?: 'NodeStanfordMedia', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordMedia_Fragment = { __typename: 'NodeStanfordMedia', uuid: string, path: string, suMediaSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordNews_Fragment = { __typename?: 'NodeStanfordNews', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordNews_Fragment = { __typename: 'NodeStanfordNews', uuid: string, path: string, suNewsSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordOpportunity_Fragment = { __typename?: 'NodeStanfordOpportunity', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordOpportunity_Fragment = { __typename: 'NodeStanfordOpportunity', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordPage_Fragment = { __typename?: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordPage_Fragment = { __typename: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordPerson_Fragment = { __typename?: 'NodeStanfordPerson', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordPerson_Fragment = { __typename: 'NodeStanfordPerson', uuid: string, path: string, suPersonSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordPolicy_Fragment = { __typename?: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordPolicy_Fragment = { __typename: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
 
-type AllNodeInterface_NodeStanfordPublication_Fragment = { __typename?: 'NodeStanfordPublication', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } };
+type AllNodeInterface_NodeStanfordPublication_Fragment = { __typename: 'NodeStanfordPublication', uuid: string, path: string, suPublicationCitation?:
+    | { __typename?: 'CitationSuArticleJournal', suUrl?: { __typename?: 'Link', url: string } | null }
+    | { __typename?: 'CitationSuArticleNewspaper', suUrl?: { __typename?: 'Link', url: string } | null }
+    | { __typename?: 'CitationSuBook', suUrl?: { __typename?: 'Link', url: string } | null }
+    | { __typename?: 'CitationSuOther', suUrl?: { __typename?: 'Link', url: string } | null }
+    | { __typename?: 'CitationSuThesi', suUrl?: { __typename?: 'Link', url: string } | null }
+   | null, changed: { __typename?: 'DateTime', time: string } };
 
 export type AllNodeInterfaceFragment =
   | AllNodeInterface_NodeStanfordCourse_Fragment
@@ -5473,25 +5477,31 @@ export type FragmentPageInfoFragment = { __typename?: 'ConnectionPageInfo', hasN
 
 type FragmentNodePageInfo_LockupSettingConnection_Fragment = { __typename?: 'LockupSettingConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'LockupSetting' }> };
 
-type FragmentNodePageInfo_NodeStanfordCourseConnection_Fragment = { __typename?: 'NodeStanfordCourseConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordCourse', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordCourseConnection_Fragment = { __typename?: 'NodeStanfordCourseConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordCourse', uuid: string, path: string, suCourseLink: { __typename?: 'Link', url: string }, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordEventConnection_Fragment = { __typename?: 'NodeStanfordEventConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordEvent', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordEventConnection_Fragment = { __typename?: 'NodeStanfordEventConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordEvent', uuid: string, path: string, suEventSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordEventSeriesConnection_Fragment = { __typename?: 'NodeStanfordEventSeriesConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordEventSeriesConnection_Fragment = { __typename?: 'NodeStanfordEventSeriesConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordMediaConnection_Fragment = { __typename?: 'NodeStanfordMediaConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordMedia', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordMediaConnection_Fragment = { __typename?: 'NodeStanfordMediaConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordMedia', uuid: string, path: string, suMediaSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordNewsConnection_Fragment = { __typename?: 'NodeStanfordNewsConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordNews', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordNewsConnection_Fragment = { __typename?: 'NodeStanfordNewsConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordNews', uuid: string, path: string, suNewsSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordOpportunityConnection_Fragment = { __typename?: 'NodeStanfordOpportunityConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordOpportunity', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordOpportunityConnection_Fragment = { __typename?: 'NodeStanfordOpportunityConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordOpportunity', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordPageConnection_Fragment = { __typename?: 'NodeStanfordPageConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordPageConnection_Fragment = { __typename?: 'NodeStanfordPageConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordPersonConnection_Fragment = { __typename?: 'NodeStanfordPersonConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPerson', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordPersonConnection_Fragment = { __typename?: 'NodeStanfordPersonConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPerson', uuid: string, path: string, suPersonSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordPolicyConnection_Fragment = { __typename?: 'NodeStanfordPolicyConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordPolicyConnection_Fragment = { __typename?: 'NodeStanfordPolicyConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
 
-type FragmentNodePageInfo_NodeStanfordPublicationConnection_Fragment = { __typename?: 'NodeStanfordPublicationConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPublication', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> };
+type FragmentNodePageInfo_NodeStanfordPublicationConnection_Fragment = { __typename?: 'NodeStanfordPublicationConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPublication', uuid: string, path: string, suPublicationCitation?:
+      | { __typename?: 'CitationSuArticleJournal', suUrl?: { __typename?: 'Link', url: string } | null }
+      | { __typename?: 'CitationSuArticleNewspaper', suUrl?: { __typename?: 'Link', url: string } | null }
+      | { __typename?: 'CitationSuBook', suUrl?: { __typename?: 'Link', url: string } | null }
+      | { __typename?: 'CitationSuOther', suUrl?: { __typename?: 'Link', url: string } | null }
+      | { __typename?: 'CitationSuThesi', suUrl?: { __typename?: 'Link', url: string } | null }
+     | null, changed: { __typename?: 'DateTime', time: string } }> };
 
 type FragmentNodePageInfo_RedirectConnection_Fragment = { __typename?: 'RedirectConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'Redirect' }> };
 
@@ -5557,7 +5567,13 @@ export type AllNodesQueryVariables = Exact<{
 }>;
 
 
-export type AllNodesQuery = { __typename?: 'Query', nodeStanfordPages: { __typename?: 'NodeStanfordPageConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordCourses: { __typename?: 'NodeStanfordCourseConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordCourse', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordEventSeriesItems: { __typename?: 'NodeStanfordEventSeriesConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordEvents: { __typename?: 'NodeStanfordEventConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordEvent', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordMediaItems: { __typename?: 'NodeStanfordMediaConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordMedia', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordNewsItems: { __typename?: 'NodeStanfordNewsConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordNews', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPeople: { __typename?: 'NodeStanfordPersonConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPerson', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPolicies: { __typename?: 'NodeStanfordPolicyConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPublications: { __typename?: 'NodeStanfordPublicationConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename?: 'NodeStanfordPublication', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> } };
+export type AllNodesQuery = { __typename?: 'Query', nodeStanfordPages: { __typename?: 'NodeStanfordPageConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPage', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordCourses: { __typename?: 'NodeStanfordCourseConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordCourse', uuid: string, path: string, suCourseLink: { __typename?: 'Link', url: string }, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordEventSeriesItems: { __typename?: 'NodeStanfordEventSeriesConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordEventSeries', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordEvents: { __typename?: 'NodeStanfordEventConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordEvent', uuid: string, path: string, suEventSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordMediaItems: { __typename?: 'NodeStanfordMediaConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordMedia', uuid: string, path: string, suMediaSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordNewsItems: { __typename?: 'NodeStanfordNewsConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordNews', uuid: string, path: string, suNewsSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPeople: { __typename?: 'NodeStanfordPersonConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPerson', uuid: string, path: string, suPersonSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPolicies: { __typename?: 'NodeStanfordPolicyConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPolicy', uuid: string, path: string, changed: { __typename?: 'DateTime', time: string } }> }, nodeStanfordPublications: { __typename?: 'NodeStanfordPublicationConnection', pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null }, nodes: Array<{ __typename: 'NodeStanfordPublication', uuid: string, path: string, suPublicationCitation?:
+        | { __typename?: 'CitationSuArticleJournal', suUrl?: { __typename?: 'Link', url: string } | null }
+        | { __typename?: 'CitationSuArticleNewspaper', suUrl?: { __typename?: 'Link', url: string } | null }
+        | { __typename?: 'CitationSuBook', suUrl?: { __typename?: 'Link', url: string } | null }
+        | { __typename?: 'CitationSuOther', suUrl?: { __typename?: 'Link', url: string } | null }
+        | { __typename?: 'CitationSuThesi', suUrl?: { __typename?: 'Link', url: string } | null }
+       | null, changed: { __typename?: 'DateTime', time: string } }> } };
 
 export type AudioVisualQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -5565,11 +5581,11 @@ export type AudioVisualQueryVariables = Exact<{
 }>;
 
 
-export type AudioVisualQuery = { __typename?: 'Query', nodeStanfordMediaItems: { __typename?: 'NodeStanfordMediaConnection', nodes: Array<{ __typename?: 'NodeStanfordMedia', uuid: string, path: string, suMediaAudioVideo:
+export type AudioVisualQuery = { __typename?: 'Query', nodeStanfordMediaItems: { __typename?: 'NodeStanfordMediaConnection', nodes: Array<{ __typename: 'NodeStanfordMedia', uuid: string, path: string, suMediaAudioVideo:
         | { __typename?: 'MediaEmbeddable', uuid: string }
         | { __typename?: 'MediaSdr', uuid: string }
         | { __typename?: 'MediaVideo', uuid: string }
-      , changed: { __typename?: 'DateTime', time: string } }>, pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null } } };
+      , suMediaSource?: { __typename?: 'Link', url: string } | null, changed: { __typename?: 'DateTime', time: string } }>, pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null } } };
 
 export type CoursesQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -5577,7 +5593,7 @@ export type CoursesQueryVariables = Exact<{
 }>;
 
 
-export type CoursesQuery = { __typename?: 'Query', nodeStanfordCourses: { __typename?: 'NodeStanfordCourseConnection', nodes: Array<{ __typename?: 'NodeStanfordCourse', suCourseAcademicYear?: string | null, suCourseCode?: string | null, suCourseId?: number | null, suCourseInstructors?: Array<string> | null, suCourseSectionUnits?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suCourseLink: { __typename?: 'Link', url: string, title?: string | null }, suCourseQuarters?: Array<{ __typename: 'TermSuCourseQuarter', uuid: string, name: string, path?: string | null, weight: number, parent?:
+export type CoursesQuery = { __typename?: 'Query', nodeStanfordCourses: { __typename?: 'NodeStanfordCourseConnection', nodes: Array<{ __typename: 'NodeStanfordCourse', suCourseAcademicYear?: string | null, suCourseCode?: string | null, suCourseId?: number | null, suCourseInstructors?: Array<string> | null, suCourseSectionUnits?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suCourseLink: { __typename?: 'Link', url: string, title?: string | null }, suCourseQuarters?: Array<{ __typename: 'TermSuCourseQuarter', uuid: string, name: string, path?: string | null, weight: number, parent?:
           | { __typename?: 'TermBasicPageType', uuid: string }
           | { __typename?: 'TermCourseFilter', uuid: string }
           | { __typename?: 'TermEventAudience', uuid: string }
@@ -5657,7 +5673,7 @@ export type EventSeriesQueryVariables = Exact<{
 }>;
 
 
-export type EventSeriesQuery = { __typename?: 'Query', nodeStanfordEventSeriesItems: { __typename?: 'NodeStanfordEventSeriesConnection', nodes: Array<{ __typename?: 'NodeStanfordEventSeries', suEventSeriesDek?: string | null, suEventSeriesSubheadline?: string | null, uuid: string, path: string, suEventSeriesComponents?: Array<
+export type EventSeriesQuery = { __typename?: 'Query', nodeStanfordEventSeriesItems: { __typename?: 'NodeStanfordEventSeriesConnection', nodes: Array<{ __typename: 'NodeStanfordEventSeries', suEventSeriesDek?: string | null, suEventSeriesSubheadline?: string | null, uuid: string, path: string, suEventSeriesComponents?: Array<
         | { __typename: 'ParagraphStanfordBanner', uuid: string, behaviors?: string | null, status: boolean, suBannerHeader?: string | null, suBannerSupHeader?: string | null, suBannerBody?: { __typename?: 'Text', processed?: string | null } | null, suBannerButton?: { __typename?: 'Link', url: string, title?: string | null } | null, suBannerImage?: { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } } | null }
         | { __typename: 'ParagraphStanfordCard', uuid: string, behaviors?: string | null, status: boolean, suCardHeader?: string | null, suCardSuperHeader?: string | null, suCardBody?: { __typename?: 'Text', processed?: string | null } | null, suCardLink?: { __typename?: 'Link', url: string, title?: string | null } | null, suCardMedia?:
             | { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } }
@@ -5741,7 +5757,7 @@ export type EventsQueryVariables = Exact<{
 }>;
 
 
-export type EventsQuery = { __typename?: 'Query', nodeStanfordEvents: { __typename?: 'NodeStanfordEventConnection', nodes: Array<{ __typename?: 'NodeStanfordEvent', suEventAltLoc?: string | null, suEventContactInfo?: string | null, suEventDek?: string | null, suEventEmail?: string | null, suEventSponsor?: Array<string> | null, suEventSubheadline?: string | null, suEventTelephone?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suEventAudience?: Array<{ __typename: 'TermEventAudience', uuid: string, name: string, path?: string | null, weight: number, parent?:
+export type EventsQuery = { __typename?: 'Query', nodeStanfordEvents: { __typename?: 'NodeStanfordEventConnection', nodes: Array<{ __typename: 'NodeStanfordEvent', suEventAltLoc?: string | null, suEventContactInfo?: string | null, suEventDek?: string | null, suEventEmail?: string | null, suEventSponsor?: Array<string> | null, suEventSubheadline?: string | null, suEventTelephone?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suEventAudience?: Array<{ __typename: 'TermEventAudience', uuid: string, name: string, path?: string | null, weight: number, parent?:
           | { __typename?: 'TermBasicPageType', uuid: string }
           | { __typename?: 'TermCourseFilter', uuid: string }
           | { __typename?: 'TermEventAudience', uuid: string }
@@ -5897,7 +5913,7 @@ export type NewsQueryVariables = Exact<{
 }>;
 
 
-export type NewsQuery = { __typename?: 'Query', nodeStanfordNewsItems: { __typename?: 'NodeStanfordNewsConnection', nodes: Array<{ __typename?: 'NodeStanfordNews', suNewsBannerMediaCaption?: string | null, suNewsByline?: string | null, suNewsDek?: string | null, suNewsHideSocial?: boolean | null, suNewsQuote?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null } | null, suNewsBanner?:
+export type NewsQuery = { __typename?: 'Query', nodeStanfordNewsItems: { __typename?: 'NodeStanfordNewsConnection', nodes: Array<{ __typename: 'NodeStanfordNews', suNewsBannerMediaCaption?: string | null, suNewsByline?: string | null, suNewsDek?: string | null, suNewsHideSocial?: boolean | null, suNewsQuote?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null } | null, suNewsBanner?:
         | { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } }
         | { __typename: 'MediaVideo', mediaOembedVideo: string, suMediaDescription?: string | null, suVideoDuration?: number | null, uuid: string, name: string }
        | null, suNewsComponents?: Array<
@@ -5960,7 +5976,7 @@ export type BasicPagesQueryVariables = Exact<{
 }>;
 
 
-export type BasicPagesQuery = { __typename?: 'Query', nodeStanfordPages: { __typename?: 'NodeStanfordPageConnection', nodes: Array<{ __typename?: 'NodeStanfordPage', suPageDescription?: string | null, uuid: string, path: string, layoutSelection?: { __typename?: 'LayoutLibrary', id: string } | null, body?: { __typename?: 'TextSummary', processed?: string | null } | null, suBasicPageType?: Array<{ __typename: 'TermBasicPageType', uuid: string, name: string, path?: string | null, weight: number, parent?:
+export type BasicPagesQuery = { __typename?: 'Query', nodeStanfordPages: { __typename?: 'NodeStanfordPageConnection', nodes: Array<{ __typename: 'NodeStanfordPage', suPageDescription?: string | null, uuid: string, path: string, layoutSelection?: { __typename?: 'LayoutLibrary', id: string } | null, body?: { __typename?: 'TextSummary', processed?: string | null } | null, suBasicPageType?: Array<{ __typename: 'TermBasicPageType', uuid: string, name: string, path?: string | null, weight: number, parent?:
           | { __typename?: 'TermBasicPageType', uuid: string }
           | { __typename?: 'TermCourseFilter', uuid: string }
           | { __typename?: 'TermEventAudience', uuid: string }
@@ -6025,7 +6041,7 @@ export type PeopleQueryVariables = Exact<{
 }>;
 
 
-export type PeopleQuery = { __typename?: 'Query', nodeStanfordPeople: { __typename?: 'NodeStanfordPersonConnection', nodes: Array<{ __typename?: 'NodeStanfordPerson', suPersonAcademicAppt?: string | null, suPersonAdminAppts?: Array<string> | null, suPersonEducation?: Array<string> | null, suPersonEmail?: string | null, suPersonFax?: string | null, suPersonFirstName: string, suPersonFullTitle?: string | null, suPersonLastName: string, suPersonLocationName?: string | null, suPersonMailCode?: string | null, suPersonMobilePhone?: string | null, suPersonPronouns?: string | null, suPersonResearchInterests?: Array<string> | null, suPersonShortTitle?: string | null, suPersonTelephone?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suPersonAffiliations?: Array<{ __typename?: 'Link', url: string, title?: string | null }> | null, suPersonComponents?: Array<
+export type PeopleQuery = { __typename?: 'Query', nodeStanfordPeople: { __typename?: 'NodeStanfordPersonConnection', nodes: Array<{ __typename: 'NodeStanfordPerson', suPersonAcademicAppt?: string | null, suPersonAdminAppts?: Array<string> | null, suPersonEducation?: Array<string> | null, suPersonEmail?: string | null, suPersonFax?: string | null, suPersonFirstName: string, suPersonFullTitle?: string | null, suPersonLastName: string, suPersonLocationName?: string | null, suPersonMailCode?: string | null, suPersonMobilePhone?: string | null, suPersonPronouns?: string | null, suPersonResearchInterests?: Array<string> | null, suPersonShortTitle?: string | null, suPersonTelephone?: string | null, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suPersonAffiliations?: Array<{ __typename?: 'Link', url: string, title?: string | null }> | null, suPersonComponents?: Array<
         | { __typename: 'ParagraphStanfordBanner', uuid: string, behaviors?: string | null, status: boolean, suBannerHeader?: string | null, suBannerSupHeader?: string | null, suBannerBody?: { __typename?: 'Text', processed?: string | null } | null, suBannerButton?: { __typename?: 'Link', url: string, title?: string | null } | null, suBannerImage?: { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } } | null }
         | { __typename: 'ParagraphStanfordCard', uuid: string, behaviors?: string | null, status: boolean, suCardHeader?: string | null, suCardSuperHeader?: string | null, suCardBody?: { __typename?: 'Text', processed?: string | null } | null, suCardLink?: { __typename?: 'Link', url: string, title?: string | null } | null, suCardMedia?:
             | { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } }
@@ -6085,7 +6101,7 @@ export type PoliciesQueryVariables = Exact<{
 }>;
 
 
-export type PoliciesQuery = { __typename?: 'Query', nodeStanfordPolicies: { __typename?: 'NodeStanfordPolicyConnection', nodes: Array<{ __typename?: 'NodeStanfordPolicy', suPolicyAuthority?: string | null, suPolicyAutoPrefix?: boolean | null, suPolicyChapter?: string | null, suPolicyPolicyNum?: string | null, suPolicySubchapter?: string | null, suPolicyTitle: string, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suPolicyChangelog?: Array<{ __typename: 'SuPolicyLog', uuid: string, suPolicyNotes: string, suPolicyPublic?: boolean | null, suPolicyTitle: string, suPolicyDate: { __typename?: 'DateTime', timezone: string, time: string } }> | null, suPolicyEffective?: { __typename?: 'DateTime', timezone: string, time: string } | null, suPolicyRelated?: Array<{ __typename?: 'NodeStanfordPolicy', uuid: string, path: string }> | null, suPolicyUpdated?: { __typename?: 'DateTime', timezone: string, time: string } | null, suPolicySource?: { __typename?: 'Link', url: string } | null, book?: { __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean }> }> }> }> }> } | null, changed: { __typename?: 'DateTime', time: string } }>, pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null } } };
+export type PoliciesQuery = { __typename?: 'Query', nodeStanfordPolicies: { __typename?: 'NodeStanfordPolicyConnection', nodes: Array<{ __typename: 'NodeStanfordPolicy', suPolicyAuthority?: string | null, suPolicyAutoPrefix?: boolean | null, suPolicyChapter?: string | null, suPolicyPolicyNum?: string | null, suPolicySubchapter?: string | null, suPolicyTitle: string, uuid: string, path: string, body?: { __typename?: 'TextSummary', processed?: string | null, summary?: string | null } | null, suPolicyChangelog?: Array<{ __typename: 'SuPolicyLog', uuid: string, suPolicyNotes: string, suPolicyPublic?: boolean | null, suPolicyTitle: string, suPolicyDate: { __typename?: 'DateTime', timezone: string, time: string } }> | null, suPolicyEffective?: { __typename?: 'DateTime', timezone: string, time: string } | null, suPolicyRelated?: Array<{ __typename?: 'NodeStanfordPolicy', uuid: string, path: string }> | null, suPolicyUpdated?: { __typename?: 'DateTime', timezone: string, time: string } | null, suPolicySource?: { __typename?: 'Link', url: string } | null, book?: { __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean, children: Array<{ __typename?: 'BookLink', id: string, title: string, url?: string | null, expanded: boolean }> }> }> }> }> } | null, changed: { __typename?: 'DateTime', time: string } }>, pageInfo: { __typename?: 'ConnectionPageInfo', hasNextPage: boolean, endCursor?: string | null } } };
 
 export type PublicationsQueryVariables = Exact<{
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -6093,7 +6109,7 @@ export type PublicationsQueryVariables = Exact<{
 }>;
 
 
-export type PublicationsQuery = { __typename?: 'Query', nodeStanfordPublications: { __typename?: 'NodeStanfordPublicationConnection', nodes: Array<{ __typename?: 'NodeStanfordPublication', uuid: string, path: string, suPublicationAuthorRef?: Array<{ __typename?: 'NodeStanfordPerson', suPersonFullTitle?: string | null, suPersonShortTitle?: string | null, suPersonPhoto?: { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, cardStyle?: Array<{ __typename?: 'ImageStyleDerivative', url: string, width: number, height: number }> | null, listStyle?: Array<{ __typename?: 'ImageStyleDerivative', url: string, width: number, height: number }> | null, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } } | null, suPersonSource?: { __typename?: 'Link', url: string } | null }> | null, suPublicationComponents?: Array<
+export type PublicationsQuery = { __typename?: 'Query', nodeStanfordPublications: { __typename?: 'NodeStanfordPublicationConnection', nodes: Array<{ __typename: 'NodeStanfordPublication', uuid: string, path: string, suPublicationAuthorRef?: Array<{ __typename?: 'NodeStanfordPerson', suPersonFullTitle?: string | null, suPersonShortTitle?: string | null, suPersonPhoto?: { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, cardStyle?: Array<{ __typename?: 'ImageStyleDerivative', url: string, width: number, height: number }> | null, listStyle?: Array<{ __typename?: 'ImageStyleDerivative', url: string, width: number, height: number }> | null, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } } | null, suPersonSource?: { __typename?: 'Link', url: string } | null }> | null, suPublicationComponents?: Array<
         | { __typename: 'ParagraphStanfordBanner', uuid: string, behaviors?: string | null, status: boolean, suBannerHeader?: string | null, suBannerSupHeader?: string | null, suBannerBody?: { __typename?: 'Text', processed?: string | null } | null, suBannerButton?: { __typename?: 'Link', url: string, title?: string | null } | null, suBannerImage?: { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } } | null }
         | { __typename: 'ParagraphStanfordCard', uuid: string, behaviors?: string | null, status: boolean, suCardHeader?: string | null, suCardSuperHeader?: string | null, suCardBody?: { __typename?: 'Text', processed?: string | null } | null, suCardLink?: { __typename?: 'Link', url: string, title?: string | null } | null, suCardMedia?:
             | { __typename: 'MediaImage', uuid: string, name: string, mediaImage: { __typename?: 'Image', url: string, alt?: string | null, height: number, width: number, variations?: Array<{ __typename?: 'ImageStyleDerivative', url: string }> | null } }
@@ -11622,10 +11638,65 @@ export const FragmentPageInfoFragmentDoc = new TypedDocumentString(`
     `, {"fragmentName":"FragmentPageInfo"}) as unknown as TypedDocumentString<FragmentPageInfoFragment, unknown>;
 export const AllNodeInterfaceFragmentDoc = new TypedDocumentString(`
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
     `, {"fragmentName":"AllNodeInterface"}) as unknown as TypedDocumentString<AllNodeInterfaceFragment, unknown>;
@@ -11639,10 +11710,65 @@ export const FragmentNodePageInfoFragmentDoc = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18097,10 +18223,65 @@ export const AllNodesDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18131,10 +18312,65 @@ export const AudioVisualDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18159,10 +18395,65 @@ export const CoursesDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18226,10 +18517,65 @@ export const EventSeriesDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18580,10 +18926,65 @@ export const EventsDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -18996,10 +19397,65 @@ export const NewsDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -19329,10 +19785,65 @@ export const BasicPagesDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -19654,10 +20165,65 @@ export const PeopleDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -20019,10 +20585,65 @@ export const PoliciesDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -20130,10 +20751,65 @@ export const PublicationsDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {
@@ -21258,10 +21934,65 @@ export const AllRedirectsDocument = new TypedDocumentString(`
   }
 }
     fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 fragment FragmentPageInfo on ConnectionPageInfo {

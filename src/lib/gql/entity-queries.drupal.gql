@@ -6,10 +6,66 @@ query Node($uuid: ID!) {
 }
 
 fragment AllNodeInterface on NodeInterface {
+  __typename
   uuid
   path
   changed {
     time
+  }
+  # Set when the node's page redirects to an external url instead of rendering.
+  ... on NodeStanfordCourse {
+    suCourseLink {
+      url
+    }
+  }
+  ... on NodeStanfordEvent {
+    suEventSource {
+      url
+    }
+  }
+  ... on NodeStanfordMedia {
+    suMediaSource {
+      url
+    }
+  }
+  ... on NodeStanfordNews {
+    suNewsSource {
+      url
+    }
+  }
+  ... on NodeStanfordPerson {
+    suPersonSource {
+      url
+    }
+  }
+  ... on NodeStanfordPublication {
+    suPublicationCitation {
+      ... on CitationSuArticleJournal {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuArticleNewspaper {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuBook {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuOther {
+        suUrl {
+          url
+        }
+      }
+      ... on CitationSuThesi {
+        suUrl {
+          url
+        }
+      }
+    }
   }
 }
 
