@@ -201,7 +201,8 @@ jobs:
             ln -s ../default/files docroot/sites/$DRUPAL_SITE/files
           fi
           if [ -f $DB_DUMP.gz ]; then
-            gunzip -c $DB_DUMP.gz | drush --uri=$DRUPAL_SITE sql:cli
+            # Pipe straight into the mysql client. Streaming a dump through `drush sql:cli` stdin is very slow.
+            gunzip -c $DB_DUMP.gz | $(drush --uri=$DRUPAL_SITE sql:connect)
             # The Drupal code may have changed since the dump was made.
             drush --uri=$DRUPAL_SITE deploy -y
           else
