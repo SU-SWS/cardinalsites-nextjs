@@ -12,7 +12,6 @@ name: Build & Lint (shared)
 #       secrets: inherit
 #       with:
 #         drupal_site: csp
-#         drupal_db_source: sync
 #
 # `secrets: inherit` is required: the job reads ACQUIA_SSH_PRIVATE_KEY (org secret) and the repository's KNOWN_HOSTS to
 # copy the production database, plus any secrets named in `secret_env`. The caller also needs `scripts/` and the
@@ -36,7 +35,7 @@ on:
           Build against the Drupal branch with the same name as this branch when one exists, otherwise drupal_ref.
           `N.x` branches always use drupal_ref, since both repositories use those names for unrelated major versions.
         type: boolean
-        default: false
+        default: true
       drupal_site:
         description: Directory in docroot/sites. Also the `--site` option for drush drupal:sync and drupal:install.
         type: string
@@ -46,19 +45,15 @@ on:
           Where the database comes from when there's no cached copy: "sync" copies production over SSH, "install" does
           a fresh `drush drupal:install`.
         type: string
-        default: install
+        default: sync
       drupal_db_cache_period:
         description: "How long a cached database is reused, as a `date` format: `%F` is daily, `%G-W%V` is weekly."
         type: string
-        default: '%F'
+        default: '%G-W%V'
       drupal_ci_sql:
         description: SQL to run after the database is ready, ie to blank out third party keys. Empty for none.
         type: string
-        default: 'truncate config_pages__su_site_algolia_id'
-      drupal_next_connect:
-        description: Drush command that prints the .env lines the frontend needs to connect to Drupal.
-        type: string
-        default: stanford-decoupled:connect-next
+        default: 'truncate config_pages__su_site_algolia_index; truncate config_pages__su_site_algolia_key; truncate config_pages__su_site_algolia_id'
       php_version:
         type: string
         default: '8.4'
@@ -70,10 +65,6 @@ on:
         description: Number of pages `next build` prerenders, and so how many pages the HTML and accessibility checks cover.
         type: number
         default: 100
-      bundler:
-        description: '"turbopack", or "webpack" for a site that builds with `next build --webpack`. Picks the compile cache.'
-        type: string
-        default: turbopack
       env:
         description: Extra `NAME=value` lines (one per line) for the build job. Drupal's php-fpm workers inherit these too.
         type: string
@@ -93,7 +84,6 @@ env:
   DRUPAL_DB_SOURCE: ${{ inputs.drupal_db_source }}
   DRUPAL_DB_CACHE_PERIOD: ${{ inputs.drupal_db_cache_period }}
   DRUPAL_CI_SQL: ${{ inputs.drupal_ci_sql }}
-  DRUPAL_NEXT_CONNECT: ${{ inputs.drupal_next_connect }}
   PHP_VERSION: ${{ inputs.php_version }}
   BUILD_PAGES: ${{ inputs.build_pages }}
 
@@ -315,16 +305,18 @@ jobs:
         with:
           path: frontend/node_modules
           key: build-modules-${{ inputs.node_version || hashFiles('frontend/.nvmrc') }}-${{ hashFiles('frontend/yarn.lock') }}
-      # The bundler's compile cache. Only this part of `.next/cache` is kept: the fetch cache would serve old GraphQL
-      # responses and hide problems with the current Drupal data.
+      # Turbopack's or webpack's compile cache, whichever the site builds with. Only these parts of `.next/cache` are
+      # kept: the fetch cache would serve old GraphQL responses and hide problems with the current Drupal data.
       - name: Restore Compile Cache
         uses: actions/cache/restore@v6
         with:
-          path: frontend/.next/cache/${{ inputs.bundler }}
-          key: ${{ inputs.bundler }}-${{ hashFiles('frontend/yarn.lock') }}-${{ github.sha }}
+          path: |
+            frontend/.next/cache/turbopack
+            frontend/.next/cache/webpack
+          key: compile-${{ hashFiles('frontend/yarn.lock') }}-${{ github.sha }}
           restore-keys: |
-            ${{ inputs.bundler }}-${{ hashFiles('frontend/yarn.lock') }}-
-            ${{ inputs.bundler }}-
+            compile-${{ hashFiles('frontend/yarn.lock') }}-
+            compile-
       - name: Build Frontend
         id: build
         run: |
@@ -332,7 +324,7 @@ jobs:
           sed -i -r "s|^#?NEXT_PUBLIC_DRUPAL_BASE_URL.*|NEXT_PUBLIC_DRUPAL_BASE_URL=http://localhost|g" frontend/.env.local
           # In case .env.example doesn't end in a newline.
           echo >> frontend/.env.local
-          drush $DRUPAL_NEXT_CONNECT >> frontend/.env.local
+          drush stanford-decoupled:connect-next >> frontend/.env.local
           cd frontend
           yarn install --immutable
           yarn next telemetry disable
@@ -347,8 +339,10 @@ jobs:
         if: steps.build.outcome == 'success'
         uses: actions/cache/save@v6
         with:
-          path: frontend/.next/cache/${{ inputs.bundler }}
-          key: ${{ inputs.bundler }}-${{ hashFiles('frontend/yarn.lock') }}-${{ github.sha }}
+          path: |
+            frontend/.next/cache/turbopack
+            frontend/.next/cache/webpack
+          key: compile-${{ hashFiles('frontend/yarn.lock') }}-${{ github.sha }}
       - name: Validate HTML
         working-directory: frontend
         run: yarn validate:html

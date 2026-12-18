@@ -14,3 +14,6 @@ jobs:
     name: CI
     uses: ./.github/workflows/build_lint_shared.yml
     secrets: inherit
+    with:
+      # This template has no production site to copy.
+      drupal_db_source: install
