@@ -1,0 +1,29 @@
+name: Media with Caption
+machineName: media_caption
+status: true
+props:
+  properties:
+    image:
+      title: Image
+      type: object
+      $ref: json-schema-definitions://canvas.module/image
+    videoUrl:
+      title: Video URL
+      description: A YouTube or Vimeo url. Used when there's no image.
+      type: string
+      format: uri
+    caption:
+      title: Caption
+      type: string
+      contentMediaType: text/html
+      x-formatting-context: block
+    link:
+      title: Link
+      type: string
+      format: uri-reference
+    linkText:
+      title: Link text
+      type: string
+      examples:
+        - Learn more
+slots: {}

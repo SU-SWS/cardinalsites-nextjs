@@ -1,0 +1,6 @@
+{
+  "mocks": [
+    {"name": "Standard", "props": {"size": "standard"}},
+    {"name": "Minimal", "props": {"size": "minimal"}}
+  ]
+}

@@ -6,6 +6,9 @@ import {getPathFromContext} from "@lib/utils/utils"
 import type {Slug, PageProps} from "@lib/@types/types"
 import NodePageMetadata from "@components/nodes/pages/node-page-metadata"
 import {Suspense} from "react"
+import {isPageRedirect} from "@drupal-canvas/headless"
+import {getCanvasPage} from "@lib/canvas/canvas-queries"
+import CanvasPage from "@components/canvas/canvas-page"
 
 // Vercel max execution. See https://vercel.com/docs/functions/configuring-functions/duration
 export const maxDuration = 30
@@ -27,7 +30,7 @@ const PageContent = async ({params}: {params: PageProps["params"]}) => {
   if (SCANNER_PATH.test(path)) notFound()
 
   // Independent lookups: resolving the home page alias doesn't gate fetching this path.
-  const [homePath, {redirect: redirectPath, entity}] = await Promise.all([
+  const [homePath, {redirect: redirectPath, entity, nonNodeRoute}] = await Promise.all([
     getHomePagePath(),
     getEntityFromPath<NodeUnion>(path),
   ])
@@ -36,6 +39,8 @@ const PageContent = async ({params}: {params: PageProps["params"]}) => {
 
   if (redirectPath && redirectPath.permanent) permanentRedirect(redirectPath.url)
   if (redirectPath && !redirectPath.permanent) redirect(redirectPath.url)
+  // Internal paths are only served behind authentication, by /internal. @see isInternalPath()
+  if (!entity && nonNodeRoute && !isInternalPath(path)) return <CanvasRoute path={path} />
   if (!entity) notFound()
 
   // Internal content is only served behind authentication by /internal. Drupal matches paths case
@@ -48,6 +53,25 @@ const PageContent = async ({params}: {params: PageProps["params"]}) => {
       <NodePage node={entity} isHome={path === "/"} />
     </>
   )
+}
+
+/**
+ * A path Drupal routes to something other than a node: render it if it's a published Canvas page.
+ *
+ * Drafts never get here. In the Canvas editor the proxy rewrites requests to `/canvas-preview`.
+ */
+const CanvasRoute = async ({path}: {path: string}) => {
+  const page = await getCanvasPage(path)
+  if (!page) notFound()
+
+  if (isPageRedirect(page)) {
+    const {statusCode, url} = page.redirect
+    if (statusCode === 301 || statusCode === 308) permanentRedirect(url)
+    redirect(url)
+  }
+
+  if (!page.route.managedByCanvas || !page.content) notFound()
+  return <CanvasPage page={page} />
 }
 
 // A path segment starting with a dot, or a server-side script, config or backup file extension.

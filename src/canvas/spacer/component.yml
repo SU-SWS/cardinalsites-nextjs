@@ -1,0 +1,19 @@
+name: Spacer
+machineName: spacer
+status: true
+props:
+  properties:
+    size:
+      title: Size
+      type: string
+      examples:
+        - standard
+      enum:
+        - standard
+        - reduced
+        - minimal
+      meta:enum:
+        standard: Standard
+        reduced: Reduced
+        minimal: Minimal
+slots: {}
