@@ -9,6 +9,7 @@ import {Maybe} from "@lib/gql/__generated__/graphql"
 import Mathjax from "@components/tools/mathjax"
 import Script from "next/script"
 import {getIdFromText} from "@lib/utils/text-tools"
+import WysiwygImageModal from "@components/elements/wysiwyg-image-modal"
 
 type Props = HtmlHTMLAttributes<HTMLDivElement> & {
   /**
@@ -328,13 +329,34 @@ const cleanMediaMarkup = (node: Element, options: HTMLReactParserOptions) => {
 
     const caption = findElement(node, child => child.name === "figcaption")
 
+    // "Modal" view modes wrap the image in a Colorbox link to a larger derivative.
+    const colorbox = findElement(node, child => child.name === "a" && /\bcolorbox\b/.test(child.attribs.class || ""))
+    let modalHref = colorbox?.attribs.href
+    if (modalHref?.startsWith("/")) modalHref = process.env.NEXT_PUBLIC_DRUPAL_BASE_URL + modalHref
+
+    const imageElement = <WysiwygImage src={src} alt={alt} height={height} width={width} />
+
     if (caption) {
       // `w-fit` shrinks the figure to the image so that the caption wraps at the image width.
       return (
         <figure {...nodeProps} className={cn("w-fit", nodeProps.className)}>
-          <WysiwygImage src={src} alt={alt} height={height} width={width} />
+          {modalHref && (
+            <WysiwygImageModal href={modalHref} alt={alt}>
+              {imageElement}
+            </WysiwygImageModal>
+          )}
+          {!modalHref && imageElement}
           <figcaption className="text-center">{domToReact(caption.children as DOMNode[], options)}</figcaption>
         </figure>
+      )
+    }
+
+    if (modalHref) {
+      // Alignment classes belong on the button so that it floats or centers with the image.
+      return (
+        <WysiwygImageModal href={modalHref} alt={alt} {...nodeProps}>
+          {imageElement}
+        </WysiwygImageModal>
       )
     }
     return <WysiwygImage src={src} alt={alt} height={height} width={width} {...nodeProps} />
