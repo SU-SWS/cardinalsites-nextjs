@@ -212,6 +212,8 @@ jobs:
             drush --uri=$DRUPAL_SITE sql:dump --gzip --result-file=$DB_DUMP
             ls -lh $DB_DUMP.gz
           fi
+          # Rebuild the sitemap links and files now that updates have run, so they match the current content.
+          drush --uri=$DRUPAL_SITE xmlsitemap:rebuild
           if [ -n "$DRUPAL_CI_SQL" ]; then
             drush --uri=$DRUPAL_SITE sqlq "$DRUPAL_CI_SQL"
           fi
